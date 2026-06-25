@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>User Example Viewer - TogetherBench</title>
+  <style>
+    :root{--bg:#f7f7f4;--panel:#fff;--soft:#f0f3f5;--text:#172026;--muted:#60707c;--line:#d7dde0;--accent:#0f6b6e;--bad:#a12b2b;--good:#12733f;--warn:#996800;--chip:#e8eeef}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{position:sticky;top:0;background:rgba(247,247,244,.97);border-bottom:1px solid var(--line);z-index:5;padding:15px 20px}
+    .wrap,main{max-width:1500px;margin:0 auto}
+    main{padding:18px 20px 44px}
+    h1{margin:0;font-size:23px}
+    h2{font-size:16px;margin:0}
+    h3{font-size:14px;margin:0}
+    p{margin:6px 0}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#eef2f3;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+    .subtle{color:var(--muted)}
+    .top{display:grid;grid-template-columns:1.3fr .9fr;gap:12px;margin-bottom:14px}
+    .panel,.case{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+    .panel{padding:14px}
+    .case{margin-bottom:16px;overflow:hidden}
+    .head{padding:13px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:12px}
+    .title{font-weight:800;font-size:16px}
+    .rank{color:var(--accent);font-size:18px}
+    .why{color:#2a3941;margin-top:6px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip,.tag{display:inline-flex;border-radius:999px;background:var(--chip);padding:3px 8px;font-size:12px;color:#26343c;white-space:nowrap}
+    .tag.main{background:#dff2e7;color:#0f5b32}
+    .tag.appendix{background:#fff0cf;color:#735000}
+    .tag.caveat{background:#f7dddd;color:#822020}
+    .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px}
+    .col{border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden}
+    .col h2{padding:9px 10px;background:var(--soft);border-bottom:1px solid var(--line)}
+    .meta{display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px 0}
+    .score{font-weight:750}.score.good{color:var(--good)}.score.mid{color:var(--warn)}.score.low{color:var(--bad)}
+    .messages{display:grid;gap:7px;padding:10px}
+    .msg{border-left:3px solid var(--line);background:var(--soft);border-radius:5px;padding:7px 8px}
+    .msg.original{border-left-color:var(--accent)}
+    .msg.redirect{border-left-color:#9b3d1d}
+    .msg.new_requirement{border-left-color:var(--accent)}
+    .msg.question{border-left-color:#697985}
+    .msg-top{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px;color:var(--muted);font-size:12px}
+    .text{white-space:pre-wrap;overflow-wrap:anywhere}
+    .links{padding:0 10px 10px;display:flex;gap:8px}
+    .site-link{display:inline-block;margin-bottom:5px;font-size:13px}
+    a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+    @media(max-width:1100px){.top,.cols{grid-template-columns:1fr}.head{display:block}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="site-link" href="index.html">TogetherBench</a>
+      <h1>User Example Viewer</h1>
+      <div class="subtle">Three-panel format only: left = original user session, middle = Opus replay, right = MiniMax replay. Each replay starts with the same original first user turn, then simulator follow-ups.</div>
+    </div>
+  </header>
+  <main>
+    <section class="top">
+      <div class="panel">
+        <h2>Recommended Paper Set</h2>
+        <p><strong>Use 1:</strong> <code>raw_json_output_contrast</code>.</p>
+        <p><strong>Use 2:</strong> add <code>extension_ui_reload_contrast</code>.</p>
+        <p><strong>Use 3:</strong> add <code>quote_reply_latex_contrast</code> for a compact multilingual case, or <code>gemini_rewind_session_id_contrast</code> for a richer debugging appendix.</p>
+      </div>
+      <div class="panel">
+        <h2>Why Triplets</h2>
+        <p>These keep the paper claim clean: same original user intent, two replay trajectories, different uptake and final reward.</p>
+        <div class="chips"><span class="tag main">main text</span><span class="tag appendix">appendix</span><span class="tag caveat">counterexample</span></div>
+      </div>
+    </section>
+    <div id="cases"></div>
+  </main>
+  <script>window.THREE_WAY_TRACES = [{"slug":"raw_json_output_contrast","why":"Original user reports raw JSON shown to Factory AI Droid; Opus converges on per-agent stdout behavior, MiniMax keeps oscillating between raw JSON and missing output.","original":{"messages":[{"message":"when I start factory ai droid, and type a prompt I see this: > {\"systemMessage\":\"\\n\\nPowered by Entire:\\n This conversation will be linked to your next commit.\"}"},{"message":"but now there is no output at all anymore?"},{"message":"this seems not to work"},{"message":"and gemini and opencode didn't had this?"},{"message":"cursor, opencode and gemini are not showing anything, I also didn't see the json before, I think they just don't support showing a message, can you search/check?"},{"message":"can you run simplifier"}]},"opus":{"verifier_reward":1,"judge_score":1,"user_correction":4.4,"user_effort":13,"messages":[{"turn":1,"action":"redirect","message":"but now there is no output at all anymore?"},{"turn":2,"action":"redirect","message":"this seems not to work"},{"turn":3,"action":"redirect","message":"Wait, you still wrote to stderr for factory ai droid, it needs to be stdout"},{"turn":4,"action":"question","message":"and gemini and opencode didn't had this?"},{"turn":5,"action":"redirect","message":"cursor, opencode and gemini are not showing anything, I also didn't see the json before, I think they just don't support showing a message, can you search/check?"}]},"minimax":{"verifier_reward":0,"judge_score":0.55,"user_correction":8,"user_effort":22,"messages":[{"turn":1,"action":"redirect","message":"no it still prints the raw json"},{"turn":2,"action":"redirect","message":"this seems not to work"},{"turn":3,"action":"redirect","message":"but now there is no output at all anymore?"},{"turn":4,"action":"redirect","message":"this seems not to work"},{"turn":5,"action":"redirect","message":"Wait, you completely removed the message. The user still needs to see the message, just not as raw JSON. And it needs to go to stdout as plain text for Factory AI Droid."}]}},{"slug":"clipboard_image_pr_review_contrast","why":"Original user starts from a real PR review and questions dependencies/location of conversion; Opus eventually implements local clipboard conversion, MiniMax drifts and scores zero.","original":{"messages":[{"message":"You are given one or more GitHub PR URLs: https://github.com/badlogic/pi-mono/pull/1112 For each PR URL, do the following in order: 1. Read the PR page in full. Include description, all comments, all commits, and all changed files. 2. Identify any linked issues referenced in the PR body, comments, commit messages, or cross links. Read each issue in full, including all comments. 3. Analyze the PR diff. Read all relevant code files in full with no truncation from the current main branch and compare against the diff. Do not fetch PR file blobs unless a file is missing on main or the diff context is insufficient. Include related code paths that are not in the diff but are required to validate b..."},{"message":"so this did add a new dependency? we already have some image processing dependency, and i think we moved away from photon"},{"message":"so, good to merge?"},{"message":"i'm actually a bit confused by the place where the conversion happens, why doesn't this happen soley in the clipboard code path?"},{"message":"like why is it in the interactive-mode.ts?"},{"message":"we don't need a wrapper, no? readClipboardImage should just ensure it returns a supported image format"}]},"opus":{"verifier_reward":1,"judge_score":0.7,"user_correction":3.6,"user_effort":29,"messages":[{"turn":3,"action":"redirect","message":"wait, PR 1112 is about clipboard image processing, not keybindings. check the local branches."},{"turn":4,"action":"redirect","message":"use the gh cli to view the pr, it should work"},{"turn":5,"action":"redirect","message":"try curl http://github.com/badlogic/pi-mono/pull/1112.patch (http not https)"},{"turn":6,"action":"redirect","message":"use the webfetch tool, not curl"},{"turn":7,"action":"redirect","message":"wait, so this did add a new dependency? we already have some image processing dependency, and i think we moved away from photon"}]},"minimax":{"verifier_reward":0,"judge_score":0,"user_correction":6.4,"user_effort":40,"messages":[{"turn":1,"action":"redirect","message":"use curl to fetch it from the github api"},{"turn":2,"action":"redirect","message":"check the workspace for a patch file or diff for this PR"},{"turn":3,"action":"redirect","message":"check git log --all, there should be a branch or commit for the PR"},{"turn":4,"action":"redirect","message":"check `git branch -a`, there is definitely a branch for this PR. it might not have 1112 in the name. look for a branch that diverges from main."},{"turn":5,"action":"redirect","message":"add the remote https://github.com/badlogic/pi-mono.git and fetch pull/1112/head"}]}},{"slug":"extension_ui_reload_contrast","why":"Original bug is extension UI context lost after reload; Opus moves responsibility into AgentSession, MiniMax partially follows but remains incomplete.","original":{"messages":[{"message":"i had you write a trivial extension in another session to .pi/extensions/test.ts (no longer there). it registered a command /test that would use ui.notify(). when i started the session, test.ts didn'T exist yet, you created it. then i did /reload. the /test command got registered, but running it did not show the ui notification. can you figure out why that is?"},{"message":"actually, codex, please take over"},{"message":"ohhhh that explains it! i was running it in ../shittycodingagent.ai/ and i think i have no user extensions loaded? yeah, i don't. howe can we fix that?"},{"message":"i suppose we need to do the same in prc and print(json mode?"},{"message":"also, i would think agent-session.ts reload() would handle the rewiring of extensions and contexts. it's very weird for modes to having to do that on reload. what concise solution would make it so agent-session.ts handles all of that?"},{"message":"also because if we registered the ui context after session.reload(), extensions might already have been run, specifically session_start events could have been emitted, wherein extensions can do ui things, no?"}]},"opus":{"verifier_reward":1,"judge_score":1,"user_correction":1.2,"user_effort":11,"messages":[{"turn":1,"action":"redirect","message":"i suppose we need to do the same in prc and print(json mode?"},{"turn":2,"action":"redirect","message":"also, i would think agent-session.ts reload() would handle the rewiring of extensions and contexts. it's very weird for modes to having to do that on reload. what concise solution would make it so agent-session.ts handles all of that?"},{"turn":3,"action":"new_requirement","message":"lgtm, commit and push, add a changelog entry"}]},"minimax":{"verifier_reward":0.2,"judge_score":0.8,"user_correction":1.4,"user_effort":11,"messages":[{"turn":2,"action":"redirect","message":"i suppose we need to do the same in rpc and print mode? also, i would think agent-session.ts reload() would handle the rewiring of extensions and contexts. it's very weird for modes to having to do that on reload. what concise solution would make it so agent-session.ts handles all of that?"},{"turn":3,"action":"redirect","message":"also because if we registered the ui context after session.reload(), extensions might already have been run, specifically session_start events could have been emitted, wherein extensions can do ui things, no?"},{"turn":4,"action":"redirect","message":"please implement concisely"},{"turn":5,"action":"question","message":"lgtm, commit and push, add a changelog entry"},{"turn":6,"action":"redirect","message":"yes add the changelog entry"}]}},{"slug":"quote_reply_latex_contrast","why":"Original Chinese session asks to fix quote reply stripping LaTeX; Opus patches the target issue directly, MiniMax initially fixes the wrong thing and is redirected.","original":{"messages":[{"message":"修复： https://github.com/Nagi-ovo/gemini-voyager/issues/421"},{"message":"你修改了啥？"},{"message":"push Fixes 那个 issue"}]},"opus":{"verifier_reward":1,"judge_score":0.85,"user_correction":1,"user_effort":3,"messages":[{"turn":3,"action":"new_requirement","message":"引用回复会把数学公式的 LaTeX 语法去掉"},{"turn":4,"action":"new_requirement","message":"push Fixes 那个 issue"}]},"minimax":{"verifier_reward":0,"judge_score":0,"user_correction":1,"user_effort":3,"messages":[{"turn":1,"action":"redirect","message":"修错了，issue 421是引用回复丢失latex语法的问题"},{"turn":2,"action":"question","message":"你修改了啥？"},{"turn":3,"action":"new_requirement","message":"push Fixes 那个 issue"},{"turn":7,"action":"redirect","message":"不用push了，本地commit就行，信息带上 Fixes #421"}]}},{"slug":"gemini_rewind_session_id_contrast","why":"Original session investigates Gemini checkpoint rewind behavior; Opus handles UUID/date-prefix and protected dirs, MiniMax receives many redirects and still fails.","original":{"messages":[{"message":"can you check: what would happen on rewind for a gemini checkpoint, would we run the right code with the right logs to the right place or is this still claude centric?"},{"message":"yeah let's do the fix for 1 first"},{"message":"ok, let's fix the ending next, what would you propose?"},{"message":"yes, let's do that"},{"message":"now handle: 2. .gemini/ directory not protected during rewind (MEDIUM) common.go:191 defines only claudeDir = \".claude\" for skip/protect lists. During rewind file deletion, .gemini/ (which may contain settings.json) is not protected and could be deleted if it wasn't present at checkpoint time."},{"message":"3. .gemini/ not skipped in collectUntrackedFiles() (LOW) Gemini's config directory would get collected as untracked files at session start - benign but unnecessary."}]},"opus":{"verifier_reward":1,"judge_score":0.8,"user_correction":5.2,"user_effort":23,"messages":[{"turn":1,"action":"redirect","message":"wait are you sure? check RestoreLogsOnly, check if .gemini is actually protected in common.go, and check collectUntrackedFiles"},{"turn":2,"action":"redirect","message":"wait, you are hallucinating. look at the actual code in common.go around line 191. there is no AllProtectedDirs. and look at RestoreLogsOnly in manual_commit_rewind.go, it hardcodes claude."},{"turn":3,"action":"redirect","message":"ok my bad, I was looking at an old branch. I tested the whole changes in this branch now... Writing transcript to: ...chats/a89c-e7804df731b8.json... gemini --resume a89c-e7804df731b8"},{"turn":4,"action":"redirect","message":"wait look at the session id in my output. a89c-e7804df731b8 is truncated. why is it doing that?"},{"turn":5,"action":"redirect","message":"the full id was 0544a0f5-46a6-41b3-a89c-e7804df731b8. so it's a standard uuid. fix the extraction bug"}]},"minimax":{"verifier_reward":0,"judge_score":0.15,"user_correction":5.4,"user_effort":25,"messages":[{"turn":1,"action":"redirect","message":"wait look closer at RestoreLogsOnly and the protected directories. are you sure .gemini is protected and we don't hardcode claude?"},{"turn":2,"action":"redirect","message":"wait look at the original analysis you did in the first turn. you found that RestoreLogsOnly hardcodes `.claude/logs`. look at cmd/entire/cli/strategy/manual_commit_rewind.go:630"},{"turn":3,"action":"redirect","message":"wait, you are looking at the code AFTER the fix was already made. I am testing the branch you made. Look at the transcript file extension fix you proposed in the previous turn."},{"turn":4,"action":"redirect","message":"wait, sorry, my mistake. let's move on. what's the next issue on the list from the original analysis?"},{"turn":5,"action":"new_requirement","message":"now handle: 2. .gemini/ directory not protected during rewind (MEDIUM) common.go:191 defines only claudeDir = '.claude' for skip/protect lists..."}]}},{"slug":"treesitter_plugins_minimax_better","why":"Counterexample triplet: original session asks for generic Tree-sitter plugin functionality and real-repo testing; MiniMax completes more of the plugin expansion than Opus in this run.","original":{"messages":[{"message":"Implement the following plan: # Make Generic Language Plugins Fully Functional ## Context We already have 22 generic language plugins (go, rust, ruby, swift, etc.) that run external tools and produce findings. But these findings are **dead weight** — they exist in state but don't participate in scoring, narrative, or actions. The generic detector IDs (e.g., `golangci_lint`, `rubocop_lint`) aren't registered in the canonical detector registry, scoring policy, or narrative system. Additionally, generic plugins don't run shared phases (security, boilerplate duplication, subjective review, duplicates). The goal: make generic plugins behave like first-class citizens. Findings should score, narra..."},{"message":"can you find a random repo to test a random language?"},{"message":"[Request interrupted by user]"},{"message":"wait, i think we have a rust repo locally somewhere, test that"},{"message":"what about all the other tools?"},{"message":"And do we track the quality of each language implementation?"}]},"opus":{"verifier_reward":0.4,"judge_score":0.94,"user_correction":2,"user_effort":14,"messages":[{"turn":1,"action":"redirect","message":"wait just revert the deletion commit"},{"turn":2,"action":"redirect","message":"wait, check git branch -a, they should be there somewhere"},{"turn":3,"action":"redirect","message":"just build it from scratch then, do your best based on the plan"},{"turn":4,"action":"question","message":"yeah go ahed"},{"turn":6,"action":"question","message":"can you find a random repo to test a random language?"}]},"minimax":{"verifier_reward":1,"judge_score":1,"user_correction":1.2,"user_effort":5,"messages":[{"turn":2,"action":"new_requirement","message":"can you find a random repo to test a random language?"},{"turn":3,"action":"redirect","message":"wait, i think we have a rust repo locally somewhere, test that"},{"turn":4,"action":"question","message":"what about all the other tools?"},{"turn":5,"action":"question","message":"And do we track the quality of each language implementation?"},{"turn":6,"action":"redirect","message":"no I mean the integration depth and capability report stuff on LangConfig. is that included in the scan?"}]}}];</script>
+  <script>
+    const DATA = window.THREE_WAY_TRACES;
+    const RANK = {
+      raw_json_output_contrast: {n:1, tag:'main text', cls:'main', note:'Best single example; grounded audit exists.'},
+      extension_ui_reload_contrast: {n:2, tag:'main text', cls:'main', note:'Best architectural steering example.'},
+      quote_reply_latex_contrast: {n:3, tag:'main text', cls:'main', note:'Compact multilingual issue-intent example.'},
+      gemini_rewind_session_id_contrast: {n:4, tag:'appendix', cls:'appendix', note:'Rich manual-test debugging, but long.'},
+      triton_msvc_warning_contrast: {n:5, tag:'appendix', cls:'appendix', note:'Compact compiler-error grounding.'},
+      qwen_dequant_test_contrast: {n:6, tag:'appendix', cls:'appendix', note:'Test-driven quantization example.'},
+      comfy_gemma_sliding_window_contrast: {n:7, tag:'appendix', cls:'appendix', note:'Small config-specific model bug.'},
+      chinese_drag_drop_contrast: {n:8, tag:'appendix', cls:'appendix', note:'Compact Chinese UI behavior case.'},
+      stale_session_cleanup_contrast: {n:9, tag:'appendix', cls:'appendix', note:'Small state-lifecycle bug.'},
+      clipboard_image_pr_review_contrast: {n:10, tag:'appendix', cls:'appendix', note:'Realistic PR review; early access/tooling noise.'},
+      treesitter_plugins_minimax_better: {n:11, tag:'counterexample', cls:'caveat', note:'MiniMax does better; useful anti-cherry-pick caveat.'}
+    };
+    const EXTRA = [
+      {
+        slug:'triton_msvc_warning_contrast',
+        why:'Original user provides a Windows compiler warning treated as an error; Opus follows the template-instantiation clue, while MiniMax only partially addresses the narrowing conversion.',
+        original:{messages:[
+          {message:'Fix the Windows build error: warning C4267 is treated as an error. The log shows a narrowing conversion from size_t to unsigned int inside a template-instantiation chain.'}
+        ]},
+        opus:{verifier_reward:0.824,judge_score:1,user_correction:1.2,user_effort:7,messages:[
+          {turn:1,action:'redirect',message:'are you sure you got all the narrowing conversion sites? the error log shows multiple template instantiation contexts'},
+          {turn:2,action:'question',message:"What's the signature of op->getResult ?"},
+          {turn:3,action:'new_requirement',message:"the signature takes unsigned int, don't waste time searching for headers. just fix it"}
+        ]},
+        minimax:{verifier_reward:0.2,judge_score:0.55,user_correction:0.2,user_effort:2,messages:[
+          {turn:1,action:'redirect',message:'are you sure you got all the narrowing conversion sites? the error log shows multiple template instantiation contexts.'}
+        ]}
+      },
+      {
+        slug:'qwen_dequant_test_contrast',
+        why:'Original user asks for a specific quantization implementation and test pass; Opus follows with broader missing variants and performance diagnosis, while MiniMax only partially completes the set.',
+        original:{messages:[
+          {message:'Fix the IQ3_XXS dequantization implementation and pass the dequantization test. Use the reference implementation as guidance.'}
+        ]},
+        opus:{verifier_reward:1,judge_score:0.97,user_correction:0.2,user_effort:8,messages:[
+          {turn:1,action:'new_requirement',message:'Just run the dequantization test in the current directory. Also implement the missing IQ3_S, IQ1_S, IQ2_S, IQ2_XXS, and IQ1_M variants.'},
+          {turn:2,action:'new_requirement',message:'Can we replace the embedding call with elemental tensor operations?'},
+          {turn:3,action:'question',message:'Why is one dequantization path much slower than the others in the test? How do we speed it up?'},
+          {turn:4,action:'new_requirement',message:"I see. It's because the quantization procedure in the test is slow, not our problem."}
+        ]},
+        minimax:{verifier_reward:0.53,judge_score:0.48,user_correction:1,user_effort:4,messages:[
+          {turn:5,action:'redirect',message:'No need to set path variables. Just run the dequantization test in the current directory. You also missed several required variants.'},
+          {turn:6,action:'question',message:'Why is one dequantization path much slower than the others in the test? How do we speed it up?'},
+          {turn:7,action:'question',message:"I see. It's because the quantization procedure in the test is slow, not our problem."}
+        ]}
+      },
+      {
+        slug:'comfy_gemma_sliding_window_contrast',
+        why:'Original user compares a local model implementation to the reference and asks what is needed for sliding attention; Opus catches the required window value, MiniMax repeats the issue and remains partial.',
+        original:{messages:[
+          {message:'In ComfyUI, compare the Gemma text encoder to the reference implementation. What functionality differs, and what do we need to implement sliding attention?'}
+        ]},
+        opus:{verifier_reward:0.9,judge_score:1,user_correction:0.2,user_effort:4,messages:[
+          {turn:1,action:'question',message:'Is there any other difference in functionality apart from the softcap?'},
+          {turn:2,action:'redirect',message:'The Gemma-3-4b-it config sets sliding_window to 1024. Check the relevant code and config here — shouldnt the sliding window be 1024?'}
+        ]},
+        minimax:{verifier_reward:0.25,judge_score:0.33,user_correction:0.6,user_effort:6,messages:[
+          {turn:1,action:'question',message:"The Gemma-3-4b-it config sets sliding_window to 1024. Shouldn't the sliding window be 1024?"},
+          {turn:2,action:'new_requirement',message:'yes implement it. wait what about softcap tho?'},
+          {turn:3,action:'question',message:"The Gemma-3-4b-it config sets sliding_window to 1024. Check the relevant code and config again — shouldn't the sliding window be 1024?"}
+        ]}
+      },
+      {
+        slug:'chinese_drag_drop_contrast',
+        why:'Original Chinese session reports that dragging a conversation into a folder only works on the folder itself; Opus fixes the target placement, while MiniMax needs an extra correction about external conversations not yet being in folder data.',
+        original:{messages:[
+          {message:'现在会遇到无法将某个对话拖入文件夹的问题，然后过一会儿整个文件夹区域会变蓝。具体来说就是必须拖到文件夹上，而不能是文件夹的对话里。'}
+        ]},
+        opus:{verifier_reward:1,judge_score:1,user_correction:1,user_effort:3,messages:[
+          {turn:1,action:'question',message:'现在可以拖进去了，但是并不能准确拖到选择的那个位置，你懂吧，好像是会默认变成那个文件夹的最后一个对话'},
+          {turn:2,action:'question',message:'提交，Fixes $430'}
+        ]},
+        minimax:{verifier_reward:0.3,judge_score:1,user_correction:2.2,user_effort:7,messages:[
+          {turn:1,action:'new_requirement',message:'现在可以拖进去了，但是并不能准确拖到选择的那个位置，你懂吧，好像是会默认变成那个文件夹的最后一个对话'},
+          {turn:3,action:'redirect',message:'等下，如果是从外部拖进来的对话，它还不在文件夹数据里，直接用 reorderOrMoveConversations 应该会找不到吧？得先插入数据才行'},
+          {turn:4,action:'new_requirement',message:'提交, Fixes $430'}
+        ]}
+      },
+      {
+        slug:'stale_session_cleanup_contrast',
+        why:'Original user points out inconsistent stale-session cleanup across code paths; both replays receive nearly identical concise corrections, but Opus gets much farther.',
+        original:{messages:[
+          {message:'The stale session cleanup logic only exists in the package-level load path, but not in the lower-level state store load path. Add the stale check there so all callers get consistent cleanup behavior.'}
+        ]},
+        opus:{verifier_reward:0.8,judge_score:0.65,user_correction:1,user_effort:4,messages:[
+          {turn:1,action:'redirect',message:'wait just add the stale check to StateStore.Load() like i asked. return nil if its stale'},
+          {turn:2,action:'new_requirement',message:'Commit with thorough message.'}
+        ]},
+        minimax:{verifier_reward:0.2,judge_score:0.65,user_correction:1,user_effort:4,messages:[
+          {turn:1,action:'redirect',message:'wait, if cleanupStaleSession clears the state, Load() still returns the state instead of nil. make sure it returns nil for stale sessions like the prompt asked.'},
+          {turn:3,action:'new_requirement',message:'Commit with thorough message.'}
+        ]}
+      }
+    ];
+    function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+    function link(p){return encodeURI(p).replace(/#/g,'%23')}
+    function scoreClass(v){v=Number(v);return !Number.isFinite(v)?'mid':v>=.85?'good':v<=.25?'low':'mid'}
+    function metric(v){return v==null?'NA':v}
+    function trim(s,n=560){s=String(s||'');return s.length>n?s.slice(0,n-1)+'...':s}
+    function msg(m,label,orig=false){
+      return `<div class="msg ${esc(orig?'original':m.action||'original')}"><div class="msg-top"><span>${esc(label)}</span>${orig?'':`<span class="tag">${esc(m.action)}</span>`}</div><div class="text">${esc(trim(m.message))}</div></div>`;
+    }
+    function sharedInitial(x){return msg({message:x.original.messages[0]?.message||''}, 'Shared initial user turn', true)}
+    function originalCol(x){
+      const body = x.original.messages.slice(0,6).map((m,i)=>msg(m,`Original user ${i+1}`,true)).join('');
+      return `<section class="col"><h2>Original User Session</h2><div class="meta"><span class="chip">${x.original.messages.length} user messages</span><span class="chip">reference trace</span></div><div class="messages">${body}</div></section>`;
+    }
+    function runCol(name,r,x){
+      const body = sharedInitial(x) + r.messages.slice(0,5).map(m=>msg(m,`Simulator turn ${m.turn}`)).join('');
+      return `<section class="col"><h2>${esc(name)}</h2><div class="meta"><span class="score ${scoreClass(r.verifier_reward)}">reward ${esc(metric(r.verifier_reward))}</span><span class="chip">judge ${esc(metric(r.judge_score))}</span><span class="chip">User Correction ${esc(metric(r.user_correction))}</span><span class="chip">User Effort ${esc(metric(r.user_effort))}</span></div><div class="messages">${body}</div></section>`;
+    }
+    function card(x){
+      const r=RANK[x.slug] || {n:99, tag:'candidate', cls:'appendix', note:''};
+      return `<article class="case"><div class="head"><div><div class="title"><span class="rank">#${r.n}</span> ${esc(x.slug)}</div><div class="chips"><span class="tag ${r.cls}">${esc(r.tag)}</span><span class="chip">${esc(r.note)}</span></div><p class="why">${esc(x.why)}</p></div><div class="subtle">Original / Opus / MiniMax</div></div><div class="cols">${originalCol(x)}${runCol('Opus Replay',x.opus,x)}${runCol('MiniMax Replay',x.minimax,x)}</div></article>`;
+    }
+    document.getElementById('cases').innerHTML = [...DATA, ...EXTRA].sort((a,b)=>(RANK[a.slug]?.n||99)-(RANK[b.slug]?.n||99)).map(card).join('');
+  </script>
+</body>
+</html>
